@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Tools - 24/7 Online</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: white; margin-bottom: 30px; font-size: 2.5em; }
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .tool-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+        .tool-card:hover { transform: translateY(-5px); }
+        .tool-card h3 { color: #667eea; margin-bottom: 15px; }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { opacity: 0.8; }
+        .result {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+            word-break: break-all;
+        }
+        .footer { text-align: center; color: white; margin-top: 40px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛠️ My Tools Suite</h1>
+        <div class="tools-grid">
+            <div class="tool-card">
+                <h3>🌐 Check My IP</h3>
+                <button onclick="getIP()">Get My IP Address</button>
+                <div id="ipResult" class="result"></div>
+            </div>
+            
+            <div class="tool-card">
+                <h3>🔐 Secure Password</h3>
+                <button onclick="generatePassword()">Generate Password</button>
+                <div id="passwordResult" class="result"></div>
+            </div>
+            
+            <div class="tool-card">
+                <h3>📝 Base64 Tool</h3>
+                <textarea id="base64Text" rows="3" placeholder="Enter text..."></textarea>
+                <button onclick="encodeBase64()">Encode</button>
+                <button onclick="decodeBase64()">Decode</button>
+                <div id="base64Result" class="result"></div>
+            </div>
+            
+            <div class="tool-card">
+                <h3>🔒 SHA-256 Hash</h3>
+                <input type="text" id="hashText" placeholder="Enter text to hash">
+                <button onclick="generateHash()">Generate Hash</button>
+                <div id="hashResult" class="result"></div>
+            </div>
+            
+            <div class="tool-card">
+                <h3>🔗 URL Tool</h3>
+                <textarea id="urlText" rows="3" placeholder="Enter URL or text..."></textarea>
+                <button onclick="encodeURL()">URL Encode</button>
+                <button onclick="decodeURL()">URL Decode</button>
+                <div id="urlResult" class="result"></div>
+            </div>
+            
+            <div class="tool-card">
+                <h3>💻 Text to Binary</h3>
+                <textarea id="binaryText" rows="3" placeholder="Enter text..."></textarea>
+                <button onclick="textToBinary()">Convert to Binary</button>
+                <div id="binaryResult" class="result"></div>
+            </div>
+        </div>
+        <div class="footer">
+            <p>All tools run directly in browser | No downloads required</p>
+        </div>
+    </div>
+    
+    <script>
+        async function getIP() {
+            const resultDiv = document.getElementById('ipResult');
+            resultDiv.innerHTML = 'Fetching...';
+            resultDiv.style.display = 'block';
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                resultDiv.innerHTML = `Your IP Address: <strong>${data.ip}</strong>`;
+            } catch(error) {
+                resultDiv.innerHTML = 'Error fetching IP';
+            }
+        }
+        
+        function generatePassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+            let password = '';
+            for(let i = 0; i < 16; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            const resultDiv = document.getElementById('passwordResult');
+            resultDiv.innerHTML = `Generated Password: <strong>${password}</strong><br>
+                                  <button onclick="copyToClipboard('${password}')">Copy</button>`;
+            resultDiv.style.display = 'block';
+        }
+        
+        function encodeBase64() {
+            const text = document.getElementById('base64Text').value;
+            if(!text) { alert('Enter text first'); return; }
+            const encoded = btoa(text);
+            document.getElementById('base64Result').innerHTML = `Encoded: <strong>${encoded}</strong>`;
+            document.getElementById('base64Result').style.display = 'block';
+        }
+        
+        function decodeBase64() {
+            const text = document.getElementById('base64Text').value;
+            if(!text) { alert('Enter text first'); return; }
+            try {
+                const decoded = atob(text);
+                document.getElementById('base64Result').innerHTML = `Decoded: <strong>${decoded}</strong>`;
+            } catch(e) {
+                document.getElementById('base64Result').innerHTML = 'Invalid Base64 string';
+            }
+            document.getElementById('base64Result').style.display = 'block';
+        }
+        
+        async function generateHash() {
+            const text = document.getElementById('hashText').value;
+            if(!text) { alert('Enter text first'); return; }
+            const encoder = new TextEncoder();
+            const data = encoder.encode(text);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            document.getElementById('hashResult').innerHTML = `SHA-256: <strong>${hashHex}</strong>`;
+            document.getElementById('hashResult').style.display = 'block';
+        }
+        
+        function encodeURL() {
+            const text = document.getElementById('urlText').value;
+            if(!text) { alert('Enter text first'); return; }
+            const encoded = encodeURIComponent(text);
+            document.getElementById('urlResult').innerHTML = `Encoded: <strong>${encoded}</strong>`;
+            document.getElementById('urlResult').style.display = 'block';
+        }
+        
+        function decodeURL() {
+            const text = document.getElementById('urlText').value;
+            if(!text) { alert('Enter text first'); return; }
+            try {
+                const decoded = decodeURIComponent(text);
+                document.getElementById('urlResult').innerHTML = `Decoded: <strong>${decoded}</strong>`;
+            } catch(e) {
+                document.getElementById('urlResult').innerHTML = 'Invalid URL encoding';
+            }
+            document.getElementById('urlResult').style.display = 'block';
+        }
+        
+        function textToBinary() {
+            const text = document.getElementById('binaryText').value;
+            if(!text) { alert('Enter text first'); return; }
+            let binary = '';
+            for(let i = 0; i < text.length; i++) {
+                binary += text[i].charCodeAt(0).toString(2).padStart(8, '0') + ' ';
+            }
+            document.getElementById('binaryResult').innerHTML = `Binary: <strong>${binary}</strong>`;
+            document.getElementById('binaryResult').style.display = 'block';
+        }
+        
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text);
+            alert('Copied to clipboard!');
+        }
+    </script>
+</body>
+</html>
